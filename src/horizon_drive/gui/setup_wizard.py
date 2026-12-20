@@ -5,6 +5,7 @@ from tkinter import filedialog
 import customtkinter as ctk
 
 from horizon_drive.config import save_config, validate_config
+from horizon_drive.gui.clipboard import bind_entry_context_menu, show_clipboard_error
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,7 @@ class SetupWizard(ctk.CTkToplevel):
         self.folder_entry = ctk.CTkEntry(self.folder_inner_frame, width=350)
         self.folder_entry.insert(0, self.config["local_folder"])
         self.folder_entry.pack(side="left", padx=(0, 10))
+        bind_entry_context_menu(self.folder_entry, on_paste_error=self._show_clipboard_error)
 
         self.browse_button = ctk.CTkButton(
             self.folder_inner_frame, text="Browse", width=80, command=self._browse_folder
@@ -81,6 +83,9 @@ class SetupWizard(ctk.CTkToplevel):
         self.finish_button.pack(pady=(40, 20))
         self.status_label = ctk.CTkLabel(self.main_frame, text="", wraplength=480)
         self.status_label.pack(pady=5)
+
+    def _show_clipboard_error(self):
+        show_clipboard_error(self.status_label)
 
     def _browse_folder(self):
         folder = filedialog.askdirectory(initialdir=os.path.expanduser("~"))

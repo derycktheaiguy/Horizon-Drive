@@ -312,7 +312,7 @@ Open an issue at https://github.com/derycktheaiguy/Horizon-Drive/issues with the
 
 ```bash
 pip install -e .[dev]
-pytest                          # 42 tests
+pytest                          # run the test suite
 ruff check src/ tests/          # lint
 ruff format --check src/ tests/ # formatting gate
 python -m build --wheel         # build artifact

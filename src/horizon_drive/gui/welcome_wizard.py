@@ -5,6 +5,8 @@ import webbrowser
 
 import customtkinter as ctk
 
+from horizon_drive.gui.clipboard import bind_entry_context_menu, paste_clipboard, show_clipboard_error
+
 logger = logging.getLogger(__name__)
 GOOGLE_CREDENTIALS_URL = "https://console.cloud.google.com/apis/credentials"
 
@@ -56,15 +58,25 @@ class WelcomeWizard(ctk.CTkToplevel):
 
         self.client_id_label = ctk.CTkLabel(self.main_frame, text="Client ID:")
         self.client_id_label.pack(pady=(20, 0), anchor="w", padx=40)
-        self.client_id_entry = ctk.CTkEntry(self.main_frame, width=400, placeholder_text="Paste your Client ID here")
-        self.client_id_entry.pack(pady=5)
+        self.client_id_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
+        self.client_id_frame.pack(pady=5)
+        self.client_id_entry = ctk.CTkEntry(
+            self.client_id_frame, width=400, placeholder_text="Paste your Client ID here"
+        )
+        self.client_id_entry.pack(side="left", padx=(0, 8))
+        self.client_id_paste_button = self._create_paste_button(self.client_id_frame, self.client_id_entry)
+        bind_entry_context_menu(self.client_id_entry, on_paste_error=self._show_clipboard_error)
 
         self.client_secret_label = ctk.CTkLabel(self.main_frame, text="Client Secret:")
         self.client_secret_label.pack(pady=(10, 0), anchor="w", padx=40)
+        self.client_secret_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
+        self.client_secret_frame.pack(pady=5)
         self.client_secret_entry = ctk.CTkEntry(
-            self.main_frame, width=400, placeholder_text="Paste your Client Secret here", show="*"
+            self.client_secret_frame, width=400, placeholder_text="Paste your Client Secret here", show="*"
         )
-        self.client_secret_entry.pack(pady=5)
+        self.client_secret_entry.pack(side="left", padx=(0, 8))
+        self.client_secret_paste_button = self._create_paste_button(self.client_secret_frame, self.client_secret_entry)
+        bind_entry_context_menu(self.client_secret_entry, on_paste_error=self._show_clipboard_error)
 
         self.auth_button = ctk.CTkButton(
             self.main_frame,
@@ -80,6 +92,27 @@ class WelcomeWizard(ctk.CTkToplevel):
 
     def _open_help_doc(self):
         webbrowser.open(GOOGLE_CREDENTIALS_URL)
+
+    def _create_paste_button(self, parent, entry):
+        button = ctk.CTkButton(
+            parent,
+            text="Paste",
+            width=70,
+            command=lambda: self._paste_from_clipboard(entry),
+            fg_color="#3D3D3D",
+            hover_color="#4D4D4D",
+        )
+        button.pack(side="left")
+        return button
+
+    def _show_clipboard_error(self):
+        show_clipboard_error(self.status_label)
+
+    def _paste_from_clipboard(self, entry):
+        if paste_clipboard(entry):
+            self.status_label.configure(text="")
+        else:
+            self._show_clipboard_error()
 
     def _start_auth(self):
         client_id = self.client_id_entry.get().strip()

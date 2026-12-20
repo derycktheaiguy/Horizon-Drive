@@ -8,6 +8,7 @@ import customtkinter as ctk
 from PIL import Image, ImageTk
 
 from horizon_drive.engine.sync_engine import SyncEngine
+from horizon_drive.gui.clipboard import bind_entry_context_menu, show_clipboard_error
 
 logger = logging.getLogger(__name__)
 
@@ -281,6 +282,7 @@ class MainWindow(ctk.CTk):
         )
         self.search_entry.grid(row=0, column=0, sticky="ew")
         self.search_entry.bind("<KeyRelease>", lambda event: self._apply_search())
+        bind_entry_context_menu(self.search_entry, on_paste_error=self._show_clipboard_error)
 
         self.view_toggle_frame = ctk.CTkFrame(self.search_row_frame, fg_color="transparent")
         self.view_toggle_frame.grid(row=0, column=1, padx=(15, 0))
@@ -363,6 +365,9 @@ class MainWindow(ctk.CTk):
         if not self._is_closing:
             self.sync_title.configure(text=title)
             self.sync_subtitle.configure(text=subtitle)
+
+    def _show_clipboard_error(self):
+        show_clipboard_error(self.sync_subtitle)
 
     def _switch_view(self, view_name):
         if self._is_closing:
